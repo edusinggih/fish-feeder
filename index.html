@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width,initial-scale=1">
+
+<title>Fish Feeder Control</title>
+
+<link rel="stylesheet"
+href="style.css">
+
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+
+<h1>Fish Feeder</h1>
+
+<div class="status">
+
+<span id="dot"></span>
+
+<span id="deviceStatus">
+
+OFFLINE
+
+</span>
+
+</div>
+
+</header>
+
+<div class="grid">
+
+<!-- QUICK CONTROL -->
+
+<div class="card">
+
+<h2>Quick Control</h2>
+
+<button
+class="feed"
+onclick="feedNow()">
+
+FEED NOW
+
+</button>
+
+<button
+class="stop"
+onclick="stopMotor()">
+
+STOP
+
+</button>
+
+<button
+class="danger"
+onclick="emergencyStop()">
+
+EMERGENCY
+
+</button>
+
+</div>
+
+<!-- FEED SETTING -->
+
+<div class="card">
+
+<h2>Feed Setting</h2>
+
+<label>
+
+Duration (sec)
+
+</label>
+
+<input
+id="duration"
+type="range"
+min="1"
+max="20"
+value="3"
+oninput="updateDuration()"
+>
+
+<p>
+
+<span id="durationText">
+
+3
+
+</span>
+
+sec
+
+</p>
+
+<label>
+
+Portion
+
+</label>
+
+<select id="portion">
+
+<option>Small</option>
+
+<option>Medium</option>
+
+<option>Large</option>
+
+</select>
+
+</div>
+
+<!-- SCHEDULE -->
+
+<div class="card">
+
+<h2>Schedule</h2>
+
+<input
+type="time"
+id="scheduleInput"
+>
+
+<button
+onclick="addSchedule()">
+
+Add Schedule
+
+</button>
+
+<ul id="scheduleList">
+
+</ul>
+
+</div>
+
+<!-- MONITORING -->
+
+<div class="card">
+
+<h2>Monitoring</h2>
+
+<p>
+
+Last Feed :
+
+<span id="lastFeed">
+
+-
+
+</span>
+
+</p>
+
+<p>
+
+Feed Today :
+
+<span id="feedCount">
+
+0
+
+</span>
+
+</p>
+
+<p>
+
+Motor Runtime :
+
+<span id="runtime">
+
+0
+
+</span>
+
+sec
+
+</p>
+
+<hr>
+
+<h3>
+
+Hopper Level
+
+</h3>
+
+<input
+type="range"
+id="hopperInput"
+min="0"
+max="100"
+value="80"
+oninput="previewHopper()"
+>
+
+<p>
+
+<span id="hopper">
+
+80%
+
+</span>
+
+</p>
+
+<div class="progress">
+
+<div id="hopperBar">
+
+</div>
+
+</div>
+
+<button
+onclick="saveHopper()">
+
+Save Level
+
+</button>
+
+<p id="warning">
+
+GOOD
+
+</p>
+
+</div>
+
+<!-- DEVICE -->
+
+<div class="card">
+
+<h2>Device</h2>
+
+<label>
+
+<input
+type="checkbox"
+id="autoMode"
+>
+
+Auto Mode
+
+</label>
+
+<button
+onclick="toggleOnline()">
+
+Toggle Online
+
+</button>
+
+<button
+onclick="resetStats()">
+
+Reset Stats
+
+</button>
+
+</div>
+
+<!-- SYSTEM -->
+
+<div class="card">
+
+<h2>System</h2>
+
+<p>
+
+Mode :
+
+<span id="modeText">
+
+MANUAL
+
+</span>
+
+</p>
+
+<p>
+
+Schedules :
+
+<span id="scheduleCount">
+
+0
+
+</span>
+
+</p>
+
+<p>
+
+Firmware :
+
+v1.0
+
+</p>
+
+</div>
+
+</div>
+
+</div>
+
+<script src="script.js">
+
+</script>
+
+</body>
+
+</html>
