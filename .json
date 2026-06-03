@@ -1,0 +1,16 @@
+{
+  "device": {
+    "online": false,
+    "feed": false,
+    "stop": false,
+    "duration": 3,
+    "mode": "MANUAL",
+    "portion": "Small"
+  },
+
+  "monitoring": {
+    "lastFeed": "-",
+    "runtime": 0,
+    "hopper": 80
+  }
+}

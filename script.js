@@ -1,52 +1,184 @@
-let feedCount = 0;
+import { initializeApp }
 
-let runtime = 0;
+from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+
+import {
+
+getDatabase,
+ref,
+update,
+onValue
+
+}
+
+from
+
+"https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+
+const firebaseConfig = {
+
+apiKey: "ISI_DARI_FIREBASE",
+
+authDomain: "fish-feeder-cd45e.firebaseapp.com",
+
+databaseURL:
+"https://fish-feeder-cd45e-default-rtdb.asia-southeast1.firebasedatabase.app",
+
+projectId: "fish-feeder-cd45e",
+
+storageBucket:
+"fish-feeder-cd45e.firebasestorage.app",
+
+messagingSenderId:
+"833516184352",
+
+appId:
+"ISI_APPID_FIREBASE"
+
+};
+
+const app =
+initializeApp(
+firebaseConfig
+);
+
+const db =
+getDatabase(
+app
+);
+
+
+
+
+let totalFeedCount = 0;
+let totalRuntime = 0;
 
 let schedules =
 JSON.parse(
 localStorage.getItem(
 "schedules"
-)
-) || [];
+)) || [];
 
 let hopperLevel =
+parseInt(
 localStorage.getItem(
 "hopperLevel"
+)
 ) || 80;
+
+let savedDuration =
+localStorage.getItem(
+"duration"
+) || 3;
+
+
+/* INIT */
+
+document.getElementById(
+"duration"
+).value =
+savedDuration;
+
+document.getElementById(
+"durationText"
+).innerText =
+savedDuration;
+
+document.getElementById(
+"hopperInput"
+).value =
+hopperLevel;
 
 renderSchedule();
 
 updateHopper();
 
-feedCountText();
+updateStats();
 
-document.getElementById(
-"hopperInput"
-).value = hopperLevel;
+
+/* DURATION */
 
 function updateDuration(){
 
-document.getElementById(
-"durationText"
-).innerText =
+let val =
 
 document.getElementById(
 "duration"
 ).value;
 
+document.getElementById(
+"durationText"
+).innerText =
+val;
+
+localStorage.setItem(
+"duration",
+val
+);
+
 }
+
+
+/* FEED */
 
 function feedNow(){
 
-feedCount++;
+const duration =
 
-runtime += parseInt(
+parseInt(
+
+document.getElementById(
+"duration"
+).value
+
+);
+
+update(
+
+ref(db,"device"),
+
+{
+
+feed:true,
+
+duration:duration,
+
+portion:
+
+document.getElementById(
+"portion"
+).value,
+
+online:true
+
+}
+
+);
+
+alert(
+"Feed Command Sent"
+);
+
+}
+
+if(
+!confirm(
+"Start feeding?"
+)
+)return;
+
+const duration =
+
+parseInt(
 document.getElementById(
 "duration"
 ).value
 );
 
-feedCountText();
+totalFeedCount++;
+
+totalRuntime += duration;
 
 document.getElementById(
 "lastFeed"
@@ -54,6 +186,8 @@ document.getElementById(
 
 new Date()
 .toLocaleString();
+
+updateStats();
 
 alert(
 "Feeding Started"
@@ -72,19 +206,42 @@ alert(
 function emergencyStop(){
 
 alert(
-"EMERGENCY STOP"
+"Emergency Stop Activated"
 );
 
 }
 
+
+/* STATS */
+
+function updateStats(){
+
+document.getElementById(
+"feedCount"
+).innerText =
+
+totalFeedCount;
+
+document.getElementById(
+"runtime"
+).innerText =
+
+totalRuntime;
+
+}
+
+
+/* SCHEDULE */
+
 function addSchedule(){
 
 let value =
+
 document.getElementById(
 "scheduleInput"
 ).value;
 
-if(!value)return;
+if(!value) return;
 
 schedules.push(
 value
@@ -106,12 +263,13 @@ renderSchedule();
 
 function renderSchedule(){
 
-let list =
+const list =
+
 document.getElementById(
 "scheduleList"
 );
 
-list.innerHTML = "";
+list.innerHTML="";
 
 schedules.forEach(
 
@@ -120,6 +278,7 @@ schedules.forEach(
 list.innerHTML +=
 
 `
+
 <li>
 
 ${item}
@@ -130,21 +289,18 @@ ${item}
 
 >
 
-X
+Delete
 
 </button>
 
 </li>
+
 `;
 
-}
-
-);
+});
 
 document.getElementById(
-
 "scheduleCount"
-
 ).innerText =
 
 schedules.length;
@@ -154,11 +310,8 @@ schedules.length;
 function deleteSchedule(index){
 
 schedules.splice(
-
 index,
-
 1
-
 );
 
 localStorage.setItem(
@@ -166,9 +319,7 @@ localStorage.setItem(
 "schedules",
 
 JSON.stringify(
-
 schedules
-
 )
 
 );
@@ -177,15 +328,20 @@ renderSchedule();
 
 }
 
+
+/* HOPPER */
+
 function previewHopper(){
 
 hopperLevel =
 
+parseInt(
+
 document.getElementById(
-
 "hopperInput"
+).value
 
-).value;
+);
 
 updateHopper();
 
@@ -201,64 +357,48 @@ hopperLevel
 
 );
 
-updateHopper();
-
 }
 
 function updateHopper(){
 
 document.getElementById(
-
 "hopper"
-
 ).innerText =
 
 hopperLevel + "%";
 
-let bar =
+const bar =
 
 document.getElementById(
-
 "hopperBar"
-
 );
 
 bar.style.width =
 
 hopperLevel + "%";
 
-let warning =
+const warning =
 
 document.getElementById(
-
 "warning"
-
 );
 
 if(hopperLevel < 20){
 
 bar.style.background =
-
 "#ef4444";
 
-warning.innerText =
-
-"LOW FEED";
+warning.innerHTML =
+"⚠ LOW FEED";
 
 }
 
-else if(
-
-hopperLevel < 50
-
-){
+else if(hopperLevel < 50){
 
 bar.style.background =
-
 "#f59e0b";
 
-warning.innerText =
-
+warning.innerHTML =
 "MEDIUM";
 
 }
@@ -266,69 +406,43 @@ warning.innerText =
 else{
 
 bar.style.background =
-
 "#22c55e";
 
-warning.innerText =
-
+warning.innerHTML =
 "GOOD";
 
 }
 
 }
 
-function feedCountText(){
 
-document.getElementById(
-
-"feedCount"
-
-).innerText =
-
-feedCount;
-
-document.getElementById(
-
-"runtime"
-
-).innerText =
-
-runtime;
-
-}
+/* DEVICE */
 
 function toggleOnline(){
 
-let dot =
+const status =
 
 document.getElementById(
-
-"dot"
-
+"deviceStatus"
 );
 
-let status =
+const dot =
 
 document.getElementById(
-
-"deviceStatus"
-
+"dot"
 );
 
 if(
 
 status.innerText ===
-
 "OFFLINE"
 
 ){
 
 status.innerText =
-
 "ONLINE";
 
 dot.style.background =
-
 "#22c55e";
 
 }
@@ -336,11 +450,9 @@ dot.style.background =
 else{
 
 status.innerText =
-
 "OFFLINE";
 
 dot.style.background =
-
 "red";
 
 }
@@ -349,18 +461,19 @@ dot.style.background =
 
 function resetStats(){
 
-feedCount = 0;
+totalFeedCount = 0;
 
-runtime = 0;
+totalRuntime = 0;
 
-feedCountText();
+updateStats();
 
 }
 
+
+/* MODE */
+
 document.getElementById(
-
 "autoMode"
-
 ).addEventListener(
 
 "change",
@@ -368,9 +481,7 @@ document.getElementById(
 function(){
 
 document.getElementById(
-
 "modeText"
-
 ).innerText =
 
 this.checked ?
@@ -380,6 +491,38 @@ this.checked ?
 :
 
 "MANUAL";
+
+}
+
+);
+
+onValue(
+
+ref(db,"monitoring"),
+
+(snapshot)=>{
+
+const data =
+snapshot.val();
+
+if(!data)return;
+
+document.getElementById(
+"lastFeed"
+).innerText =
+
+data.lastFeed;
+
+document.getElementById(
+"runtime"
+).innerText =
+
+data.runtime;
+
+hopperLevel =
+data.hopper;
+
+updateHopper();
 
 }
 
